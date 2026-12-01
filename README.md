@@ -96,6 +96,38 @@ Na inicialização do backend, o componente `DatabaseSeeder` verifica automatica
   - **12 treinadores/líderes de ginásio** (com insígnias e vínculos `pokemonIds`) na coleção `trainers`
 - Caso os dados já existam no banco, a carga é ignorada de forma **idempotente**, preservando quaisquer cadastros, edições ou exclusões realizadas pelo usuário.
 
+### Modelo de Documentos no MongoDB
+
+**Coleção `pokemons`:**
+```json
+{
+  "_id": 25,
+  "name": "Pikachu",
+  "hp": 35,
+  "attack": 55,
+  "defense": 40,
+  "specialAttack": 50,
+  "specialDefense": 50,
+  "speed": 90,
+  "types": ["Electric"]
+}
+```
+
+**Coleção `types`:**
+```json
+{ "_id": 5, "name": "Electric" }
+```
+
+**Coleção `trainers`:**
+```json
+{
+  "_id": 1,
+  "name": "Ash",
+  "badges": 9,
+  "pokemonIds": [25, 3, 6, 9, 131, 143]
+}
+```
+
 ---
 
 ## 🔌 Endpoints da API REST

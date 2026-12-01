@@ -1,158 +1,96 @@
-# 🎮 Pokédex GameBoy 2D Edition — Atividade 03
+# 🎮 Pokédex GameBoy 2D Edition — Frontend (Atividade 04)
 
 > **Disciplina:** Desenvolvimento e Integração de Aplicações Web (DIAW)  
-> **Tecnologias:** React 19 + Vite + Vanilla CSS (Design Tokens & Pixel Art) + Web Audio API  
-> **Tema Visual:** Console Portátil Nintendo GameBoy & RPG Retrô 2D  
+> **Stack Frontend:** React 19 + Vite + Vanilla CSS (Design Tokens & Pixel Art) + Web Audio API  
+> **Integração:** API REST Spring Boot (`http://localhost:8080/api`) + MongoDB Atlas  
+> **Documentação Geral (Full Stack):** Consulte o [README.md principal](../../README.md) na raiz do repositório.
 
 ---
 
-## 📸 Visão Geral da Aplicação
+## 📸 Visão Geral
 
-Uma Pokédex interativa e nostálgica construída com **React + Vite**, combinando os dados clássicos da 1ª Geração de Kanto (151 criaturas) com uma interface visual rica inspirada nos jogos de Pokémon para **GameBoy Color** e **GameBoy Clássico (DMG-01)**.
+Interface interativa da Pokédex no estilo **Nintendo GameBoy 2D**, evoluída da Atividade 03 para consumir integralmente os dados persistidos no **MongoDB Atlas** através da **API REST em Spring Boot**, deixando de depender de arquivos JSON estáticos locais.
 
-A aplicação conta com um sintetizador de efeitos sonoros **8-bit chiptune nativo** em Web Audio API, chassi interativo com botões físicos funcionais (D-Pad, A, B, Select, Start), filtros por tipo, pesquisa em tempo real, visualizador detalhado de atributos, catálogo de líderes de ginásio/treinadores e uma arena de comparação de batalha.
+A aplicação mantém toda a identidade visual retrô (4 temas visuais, sintetizador chiptune 8-bit em Web Audio API, carcaça interativa do GameBoy e Arena de Comparação de Batalha) e adiciona operações completas de **cadastro, edição e exclusão de Pokémon** e **gerenciamento de Treinadores e equipes** via API.
 
 ---
 
-## 🚀 Como Executar o Projeto
+## 🚀 Como Executar
 
-### Pré-requisitos
-- [Node.js](https://nodejs.org/) (versão 18 ou superior)
-- Gerenciador de pacotes `npm`
-
-### 1. Clonar o Repositório e Acessar o Diretório
+### 1. Subir Backend + Frontend juntos (recomendado)
+Na raiz do repositório (`DIAW-Atividade04/`):
 ```bash
-git clone https://github.com/fredmarques916/DIAW-Atividade03.git
-cd DIAW-Atividade03/pokedex
+npm start
 ```
 
-### 2. Instalar as Dependências
+### 2. Executar apenas o Frontend
+Certifique-se de que o backend Spring Boot esteja ativo em `http://localhost:8080` e execute dentro de `pokedex/frontend`:
 ```bash
 npm install
-```
-
-### 3. Iniciar o Servidor de Desenvolvimento
-```bash
 npm run dev
 ```
 
-### 4. Acessar no Navegador
-Abra seu navegador no endereço indicado no terminal:
-```text
-http://localhost:5173/  (ou http://localhost:5174/)
+Acesse `http://localhost:5173`.
+
+### Variável de Ambiente (Opcional)
+Para apontar o frontend para outra URL da API, copie `.env.example` para `.env.local`:
+```env
+VITE_API_URL=http://localhost:8080/api
 ```
 
-### 5. Demais Comandos Disponíveis
+### Comandos de Validação
 ```bash
-# Validar código e verificar regras de lint sem erros:
-npm run lint
-
-# Gerar o bundle otimizado para produção:
-npm run build
-
-# Pré-visualizar a versão de produção:
-npm run preview
+npm run lint     # Verificação estática com oxlint
+npm run build    # Bundle de produção com Vite
+npm run preview  # Pré-visualização local do build
 ```
 
 ---
 
-## 🎯 Requisitos do Enunciado Atendidos
+## 🧩 Funcionalidades Integradas à API REST
 
-| Requisito do Enunciado | Status | Descrição na Solução |
-| :--- | :---: | :--- |
-| **React + Vite** | ✅ | Estrutura moderna baseada em componentes funcionais e hooks. |
-| **Exibição dos Pokémon (`pokedex-data.json`)** | ✅ | 151 Pokémon carregados com renderização dinâmica e listas com `map()`. |
-| **Atributos Mínimos por Card** | ✅ | ID (#001), Nome, Tipos, HP, Ataque, Defesa, Atq. Especial, Def. Especial e Velocidade. |
-| **Pesquisa por Nome ou ID** | ✅ | Busca em tempo real com debounce natural, contador de encontrados e botão de limpeza. |
-| **Filtro por Tipo** | ✅ | Chips retrô com as cores dos tipos oficiais e contadores de espécies. |
-| **Visualização de Detalhes** | ✅ | Modal com CRT Scanlines, barras animadas de atributos, BST, alternador de sprites e áudio 8-bit. |
-| **Área de Treinadores** | ✅ | Seção dedicada para os 12 treinadores/líderes (Ash, Brock, Misty, etc.), contagem de insígnias e equipe de Pokémon com cards clicáveis. |
-| **Tratamento de Vazio** | ✅ | Tela retrô de "Nenhum Pokémon encontrado" com ação para restaurar filtros. |
-| **Identidade Visual Própria** | ✅ | Estética 2D GameBoy autêntica com scanlines, LEDs, pixel art borders e fontes retrô. |
-| **Responsividade** | ✅ | Layout adaptável para smartphones, tablets e desktops. |
+- **Listagem e Detalhes (`GET /api/pokemons`, `GET /api/pokemons/{id}`):** cards com todos os atributos base (HP, ATK, DEF, SP. ATK, SP. DEF, SPD), modal de detalhes com barras animadas, BST, navegação por teclado (`←`, `→`, `ESC`) e grito procedural 8-bit.
+- **Pesquisa e Filtro na API (`GET /api/pokemons/search`, `GET /api/pokemons/type/{type}`, `GET /api/types`):** busca por nome com *debounce* e filtro dinâmico por tipo consultando diretamente o Spring Boot.
+- **CRUD de Pokémon (`POST`, `PUT`, `DELETE /api/pokemons`):**
+  - Botão **`+ NOVO POKÉMON`** no cabeçalho abrindo o modal `PokemonFormModal`.
+  - Botões de **Editar** e **Excluir** (com confirmação retrô inline) nos cards e no modal de detalhes.
+  - Fallback SVG retrô (Pokébola) para Pokémon customizados sem sprite na PokeAPI.
+- **Gestão de Treinadores e Equipes (`GET`, `POST`, `PUT`, `DELETE /api/trainers`):**
+  - Cadastro de novos treinadores (`+ NOVO TREINADOR`), edição de nome e insígnias, exclusão e adição/remoção de Pokémon nas equipes.
+- **Extras da Interface GameBoy 2D:**
+  - Favoritos persistidos em `localStorage`, ordenação por ID/Nome/Atributos/BST, sorteador aleatório, Arena de Batalha com confetes (`canvas-confetti`), alternador de sprites (`HD Art`, `GameBoy`, `Sprite`), 4 temas retrô (`Kanto Red`, `GameBoy DMG`, `Atomic Purple`, `Dark Matrix`), áudio 8-bit e modo Carcaça GameBoy.
 
 ---
 
-## 🏆 Desafios Opcionais Implementados
-
-- ⭐ **Sistema de Favoritos**: Marcação rápida com persistência no `localStorage` e filtro instantâneo `FAVORITOS (X)`.
-- ⚔️ **Arena de Comparação de Batalha**: Seleção de dois Pokémon com confronto ponto a ponto de cada stat, identificador de vitória e celebração com confetes (`canvas-confetti`) e fanfarra 8-bit.
-- 📊 **Ordenação Completa**: Classificação por Número (#), Nome (A-Z), HP, Ataque, Defesa, Atq. Especial, Def. Especial, Velocidade e Total (BST), com alternância entre Crescente e Decrescente.
-- 🎲 **Dado / Pokémon Aleatório ("Surprise Me")**: Sorteador com efeito sonoro de dados que abre a ficha do Pokémon instantaneamente.
-- 🎨 **Múltiplos Temas Retrô**:
-  - `Kanto Red` (Pokédex Oficial clássica vermelha)
-  - `GameBoy DMG-01` (Paleta autêntica verde de 4 tons LCD)
-  - `Atomic Purple` (Roxo translúcido icônico do GameBoy Color)
-  - `Dark Matrix` (Modo escuro com acentos em fósforo verde)
-- 🖼️ **Alternador de Estilo de Sprites**:
-  - `HD Art` (Arte oficial de alta definição)
-  - `GameBoy` (Sprites transparentes originais das edições Red/Blue)
-  - `Sprite` (Pixel art clássica)
-- 🔊 **Sintetizador de Áudio 8-Bit (Web Audio API)**:
-  - Cliques de botões, confirmação, cancelamento, chime de favoritos, fanfarra de vitória e grito único procedural por Pokémon, com botão de mudo persistente.
-- 🕹️ **Carcaça GameBoy Interativa (Modo Handheld)**:
-  - Modo alternável entre visualização em Tela Cheia e Carcaça Portátil com D-Pad e botões A/B interativos.
-
----
-
-## 📁 Estrutura do Projeto
+## 📁 Estrutura do Frontend
 
 ```text
-pokedex/
+pokedex/frontend/
+├── .env.example
+├── index.html
+├── package.json
+├── vite.config.js
 ├── public/
-│   ├── favicon.svg             # Favicon pixel art em formato de Pokébola
-│   └── icons.svg
-├── src/
-│   ├── assets/                 # Imagens e logos auxiliares
-│   ├── components/             # Componentes React modulares
-│   │   ├── GameBoyShell.jsx    # Carcaça e botões do GameBoy portátil
-│   │   ├── GameBoyShell.css
-│   │   ├── Header.jsx          # Topbar com LEDs, modos de exibição e áudio
-│   │   ├── Header.css
-│   │   ├── PokemonCard.jsx     # Card do Pokémon com todos os atributos
-│   │   ├── PokemonCard.css
-│   │   ├── PokemonComparison.jsx # Arena de comparação e batalha
-│   │   ├── PokemonComparison.css
-│   │   ├── PokemonDetailsModal.jsx # Ficha completa com barras e grito 8-bit
-│   │   ├── PokemonDetailsModal.css
-│   │   ├── PokemonList.jsx     # Grid responsivo e estado vazio
-│   │   ├── PokemonList.css
-│   │   ├── SearchBar.jsx       # Campo de busca por nome ou ID
-│   │   ├── SearchBar.css
-│   │   ├── SortControl.jsx     # Controles de ordenação e favoritos
-│   │   ├── SortControl.css
-│   │   ├── TrainersView.jsx    # Catálogo de treinadores e equipes
-│   │   ├── TrainersView.css
-│   │   ├── TypeFilter.jsx      # Filtros por tipo elemental
-│   │   └── TypeFilter.css
-│   ├── data/
-│   │   └── pokedex-data.json   # Dados locais dos Pokémon, tipos e treinadores
-│   ├── utils/
-│   │   ├── pokemonHelpers.js   # Formatação de ID, cores de tipos e estatísticas
-│   │   └── soundEffects.js     # Sintetizador chiptune via Web Audio API
-│   ├── App.jsx                 # Componente raiz com estados globais
-│   ├── App.css
-│   ├── index.css               # Design Tokens, tipografia pixel art e temas
-│   └── main.jsx
-├── index.html                  # Metadados e importação de fontes Google
-├── package.json                # Dependências do projeto
-├── vite.config.js              # Configuração do Vite
-└── README.md
+│   └── favicon.svg
+└── src/
+    ├── services/
+    │   └── api.js                  # Cliente HTTP REST integrado ao Spring Boot
+    ├── components/
+    │   ├── GameBoyShell.jsx/.css   # Carcaça portátil interativa
+    │   ├── Header.jsx/.css         # Cabeçalho, abas, temas, áudio e + NOVO POKÉMON
+    │   ├── PokemonCard.jsx/.css    # Card com atributos e ações rápidas
+    │   ├── PokemonComparison.jsx/.css # Arena de comparação de batalha
+    │   ├── PokemonDetailsModal.jsx/.css # Ficha detalhada + editar/excluir inline
+    │   ├── PokemonFormModal.jsx/.css    # Modal de cadastro e edição de Pokémon
+    │   ├── PokemonList.jsx/.css    # Grid responsivo e estado vazio
+    │   ├── SearchBar.jsx/.css      # Busca por nome ou ID
+    │   ├── SortControl.jsx/.css    # Ordenação, favoritos e estilo de sprite
+    │   ├── TrainersView.jsx/.css   # Catálogo e gestão de treinadores/equipes
+    │   └── TypeFilter.jsx/.css     # Filtro por tipo elemental
+    ├── utils/
+    │   ├── pokemonHelpers.js       # Cores de tipos, sprites e cálculo de BST
+    │   └── soundEffects.js         # Sintetizador 8-bit Web Audio API
+    ├── App.jsx / App.css
+    ├── index.css
+    └── main.jsx
 ```
-
----
-
-## 🌐 Fontes de Dados e Imagens
-
-- **Dados da Pokédex:** Arquivo local `pokedex-data.json` disponibilizado para a Atividade 03, garantindo funcionamento 100% autônomo e offline.
-- **Sprites e Artes dos Pokémon:**
-  - Imagens Oficiais: Repositório público PokéAPI Sprites (`PokeAPI/sprites`).
-  - Sprites Retrô: Sprites da Geração 1 (Pokémon Red & Blue) da PokéAPI.
-- **Tipografia:** Google Fonts (`Press Start 2P`, `Silkscreen`, `VT323`, `Outfit`).
-- **Áudio:** Síntese em tempo real com osciladores de onda quadrada e triangular via `AudioContext` do navegador.
-
----
-
-## 👥 Metodologia e Integrantes
-
-Desenvolvido para a Atividade 03 da disciplina **Desenvolvimento e Integração de Aplicações Web** utilizando metodologia de **Pair Programming** com controle de versões semântico via Git.

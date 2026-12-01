@@ -385,6 +385,56 @@ export default function App() {
     showToast(`Pokémon ${targetName} excluído da Pokédex!`, 'info')
   }, [selectedPokemon, refreshCatalogFromApi, showToast])
 
+  // Trainers CRUD & Team Management via API
+  const refreshTrainersFromApi = useCallback(async () => {
+    const freshTrainers = await api.getTrainers()
+    setAllTrainers(freshTrainers)
+    return freshTrainers
+  }, [])
+
+  const handleCreateTrainer = useCallback(async (trainerData) => {
+    const created = await api.createTrainer(trainerData)
+    await refreshTrainersFromApi()
+    showToast(`Treinador ${created.name} cadastrado!`, 'success')
+    return created
+  }, [refreshTrainersFromApi, showToast])
+
+  const handleUpdateTrainer = useCallback(async (trainerId, trainerData) => {
+    const updated = await api.updateTrainer(trainerId, trainerData)
+    await refreshTrainersFromApi()
+    showToast(`Treinador ${updated.name} atualizado!`, 'success')
+    return updated
+  }, [refreshTrainersFromApi, showToast])
+
+  const handleDeleteTrainer = useCallback(async (trainerId) => {
+    const target = allTrainers.find((t) => t.id === trainerId)
+    await api.deleteTrainer(trainerId)
+    await refreshTrainersFromApi()
+    showToast(`Treinador ${target?.name || `#${trainerId}`} removido!`, 'info')
+  }, [allTrainers, refreshTrainersFromApi, showToast])
+
+  const handleAddPokemonToTrainer = useCallback(async (trainerId, pokemonId) => {
+    const updated = await api.addPokemonToTrainer(trainerId, pokemonId)
+    await refreshTrainersFromApi()
+    const poke = allPokemon.find((p) => p.id === pokemonId)
+    showToast(
+      `${poke?.name || `#${pokemonId}`} adicionado à equipe de ${updated.name}!`,
+      'success'
+    )
+    return updated
+  }, [allPokemon, refreshTrainersFromApi, showToast])
+
+  const handleRemovePokemonFromTrainer = useCallback(async (trainerId, pokemonId) => {
+    const updated = await api.removePokemonFromTrainer(trainerId, pokemonId)
+    await refreshTrainersFromApi()
+    const poke = allPokemon.find((p) => p.id === pokemonId)
+    showToast(
+      `${poke?.name || `#${pokemonId}`} removido da equipe de ${updated.name}.`,
+      'info'
+    )
+    return updated
+  }, [allPokemon, refreshTrainersFromApi, showToast])
+
   // Content to render depending on activeTab
   const renderTabContent = () => {
     if (loadingInitial) {
@@ -405,6 +455,11 @@ export default function App() {
           trainers={allTrainers}
           allPokemon={allPokemon}
           onSelectPokemon={handleOpenDetails}
+          onCreateTrainer={handleCreateTrainer}
+          onUpdateTrainer={handleUpdateTrainer}
+          onDeleteTrainer={handleDeleteTrainer}
+          onAddPokemonToTrainer={handleAddPokemonToTrainer}
+          onRemovePokemonFromTrainer={handleRemovePokemonFromTrainer}
         />
       )
     }

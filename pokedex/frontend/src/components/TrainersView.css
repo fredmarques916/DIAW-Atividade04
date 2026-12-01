@@ -42,6 +42,13 @@
   color: var(--screen-text-muted);
 }
 
+.trainers-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .trainers-search-box {
   display: flex;
   align-items: center;
@@ -49,7 +56,7 @@
   background: var(--screen-bg);
   border: 2px solid var(--screen-border);
   padding: 6px 12px;
-  min-width: 240px;
+  min-width: 220px;
 }
 
 .trainers-search-input {
@@ -60,6 +67,131 @@
   font-family: var(--font-retro);
   font-size: 0.8rem;
   width: 100%;
+}
+
+/* Create Trainer Form */
+.trainer-create-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--screen-surface);
+  border: 3px solid var(--accent-gold);
+  box-shadow: var(--pixel-shadow);
+}
+
+.trainer-create-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px dashed var(--screen-border);
+  padding-bottom: 8px;
+}
+
+.trainer-create-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  color: var(--screen-text);
+}
+
+.trainer-create-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 150px 1.4fr;
+  gap: 12px;
+}
+
+.trainer-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.trainer-field-label {
+  font-family: var(--font-pixel);
+  font-size: 0.52rem;
+  color: var(--screen-text-muted);
+}
+
+.trainer-text-input,
+.trainer-select-input {
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--screen-bg);
+  color: var(--screen-text);
+  border: 2px solid var(--screen-border);
+  font-family: var(--font-retro);
+  font-size: 0.78rem;
+  outline: none;
+}
+
+.trainer-text-input:focus,
+.trainer-select-input:focus {
+  border-color: var(--accent-gold);
+}
+
+.trainer-text-input.compact,
+.trainer-select-input.compact {
+  padding: 5px 8px;
+  font-size: 0.72rem;
+}
+
+.trainer-text-input.badges-compact {
+  width: 64px;
+  text-align: center;
+}
+
+.trainer-add-poke-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.initial-team-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.initial-team-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--screen-bg);
+  font-family: var(--font-retro);
+  font-size: 0.68rem;
+  color: var(--screen-text);
+}
+
+.chip-remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-red);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 1px;
+}
+
+.trainer-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.trainer-inline-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--screen-bg);
+  border: 2px solid var(--accent-red);
+  color: var(--accent-red);
+  font-family: var(--font-retro);
+  font-size: 0.68rem;
 }
 
 /* Trainers Grid */
@@ -147,13 +279,79 @@
   color: var(--screen-text-muted);
 }
 
-/* Gym Badges Row */
+/* Gym Badges Row & Manage Toggle */
+.trainer-card.managing {
+  border-color: var(--accent-gold);
+}
+
+.trainer-badges-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .trainer-badges-row {
   display: flex;
   gap: 6px;
   background: var(--screen-bg);
   padding: 6px 10px;
   border: 1px solid var(--screen-border);
+  flex: 1;
+}
+
+.trainer-manage-btn {
+  padding: 6px 10px;
+  font-size: 0.55rem;
+}
+
+.trainer-manage-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: var(--screen-surface-alt);
+  border: 2px dashed var(--screen-border);
+}
+
+.trainer-edit-fields {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compact-btn {
+  padding: 5px 9px;
+  font-size: 0.55rem;
+  white-space: nowrap;
+}
+
+.trainer-delete-zone {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 6px;
+  border-top: 1px dashed var(--screen-border);
+}
+
+.trainer-delete-confirm {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.trainer-delete-msg {
+  font-family: var(--font-pixel);
+  font-size: 0.52rem;
+  color: var(--accent-red);
+}
+
+.trainer-delete-btns {
+  display: flex;
+  gap: 6px;
 }
 
 .gym-badge-icon {
@@ -201,6 +399,7 @@
 }
 
 .team-pokemon-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -209,6 +408,45 @@
   border: 2px solid var(--screen-border);
   cursor: pointer;
   transition: transform 0.1s ease, background 0.1s ease;
+}
+
+.team-sprite-fallback {
+  font-size: 1rem;
+}
+
+.team-remove-btn {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-red);
+  color: #fff;
+  border: 2px solid #000;
+  cursor: pointer;
+  padding: 0;
+  z-index: 2;
+}
+
+.team-remove-btn:hover {
+  transform: scale(1.1);
+}
+
+.empty-team-text {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--screen-text-muted);
+  font-style: italic;
+  padding: 6px 0;
+}
+
+@media (max-width: 720px) {
+  .trainer-create-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .team-pokemon-item:hover {

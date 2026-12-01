@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Star, Swords } from 'lucide-react'
+import { Star, Swords, Pencil, Trash2 } from 'lucide-react'
 import {
   formatPokemonId,
   getPokemonSprite,
@@ -16,6 +16,8 @@ export default function PokemonCard({
   isSelectedForCompare,
   onToggleCompare,
   onOpenDetails,
+  onEditPokemon,
+  onRequestDelete,
   spriteStyle = 'artwork'
 }) {
   // stage: 0 = spriteStyle escolhido, 1 = pixel fallback, 2 = fallback retrô SVG
@@ -45,6 +47,18 @@ export default function PokemonCard({
     e.stopPropagation()
     soundFx.playClick()
     onToggleCompare(pokemon)
+  }
+
+  const handleEditClick = (e) => {
+    e.stopPropagation()
+    soundFx.playSelect()
+    if (onEditPokemon) onEditPokemon(pokemon)
+  }
+
+  const handleDeleteClick = (e) => {
+    e.stopPropagation()
+    soundFx.playBack()
+    if (onRequestDelete) onRequestDelete(pokemon)
   }
 
   const handleImgLoad = () => {
@@ -77,6 +91,30 @@ export default function PokemonCard({
         <span className="card-id">{formatPokemonId(pokemon.id)}</span>
 
         <div className="card-actions">
+          {onEditPokemon && (
+            <button
+              type="button"
+              className="card-btn-action edit-btn"
+              onClick={handleEditClick}
+              title={`Editar ${pokemon.name}`}
+              aria-label={`Editar ${pokemon.name}`}
+            >
+              <Pencil size={12} />
+            </button>
+          )}
+
+          {onRequestDelete && (
+            <button
+              type="button"
+              className="card-btn-action delete-btn"
+              onClick={handleDeleteClick}
+              title={`Excluir ${pokemon.name}`}
+              aria-label={`Excluir ${pokemon.name}`}
+            >
+              <Trash2 size={12} />
+            </button>
+          )}
+
           <button
             type="button"
             className={`card-btn-action compare-btn ${isSelectedForCompare ? 'active' : ''}`}

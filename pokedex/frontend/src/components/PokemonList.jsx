@@ -9,6 +9,8 @@ export default function PokemonList({
   compareList = [],
   onToggleCompare,
   onOpenDetails,
+  onEditPokemon,
+  onRequestDelete,
   spriteStyle = 'artwork',
   onResetFilters
 }) {
@@ -51,6 +53,8 @@ export default function PokemonList({
             isSelectedForCompare={isComparing}
             onToggleCompare={onToggleCompare}
             onOpenDetails={onOpenDetails}
+            onEditPokemon={onEditPokemon}
+            onRequestDelete={onRequestDelete}
             spriteStyle={spriteStyle}
           />
         )

@@ -110,6 +110,53 @@
   color: #fff;
 }
 
+.modal-icon-btn.edit-action:hover {
+  background: var(--accent-gold);
+  border-color: #000;
+  color: #000;
+}
+
+.modal-icon-btn.delete-action:hover,
+.modal-icon-btn.delete-action.active {
+  background: var(--accent-red);
+  border-color: #000;
+  color: #fff;
+}
+
+/* Inline Delete Confirmation Bar */
+.modal-delete-confirm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--screen-bg);
+  border-bottom: 3px solid var(--accent-red);
+}
+
+.delete-confirm-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-retro);
+  font-size: 0.7rem;
+  color: var(--accent-red);
+  flex: 1;
+  min-width: 200px;
+}
+
+.delete-error-inline {
+  font-style: normal;
+  color: var(--screen-text);
+}
+
+.delete-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Modal Body Grid */
 .modal-body-grid {
   display: grid;

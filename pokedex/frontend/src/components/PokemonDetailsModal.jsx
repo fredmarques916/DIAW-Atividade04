@@ -7,7 +7,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Shield,
-  Zap
+  Zap,
+  Pencil,
+  Trash2,
+  AlertTriangle
 } from 'lucide-react'
 import {
   formatPokemonId,
@@ -28,14 +31,28 @@ export default function PokemonDetailsModal({
   onToggleCompare,
   onNavigatePrev,
   onNavigateNext,
+  onEdit,
+  onDelete,
+  initialConfirmDelete = false,
   trainers = []
 }) {
   const [spriteMode, setSpriteMode] = useState('artwork') // artwork | retro | pixel
   const spriteKey = `${pokemon?.id}-${spriteMode}`
   const [spriteState, setSpriteState] = useState({ key: spriteKey, stage: 0, loaded: false })
+  const [deleteState, setDeleteState] = useState({
+    pokemonId: pokemon?.id,
+    confirming: Boolean(initialConfirmDelete),
+    deleting: false,
+    error: ''
+  })
 
   const spriteStage = spriteState.key === spriteKey ? spriteState.stage : 0
   const imgLoaded = spriteState.key === spriteKey ? spriteState.loaded : false
+  const isConfirmingDelete = deleteState.pokemonId === pokemon?.id
+    ? deleteState.confirming
+    : Boolean(initialConfirmDelete)
+  const isDeleting = deleteState.pokemonId === pokemon?.id ? deleteState.deleting : false
+  const deleteError = deleteState.pokemonId === pokemon?.id ? deleteState.error : ''
 
   // Keyboard navigation: Escape closes, Left/Right navigates
   useEffect(() => {
@@ -80,6 +97,52 @@ export default function PokemonDetailsModal({
     onToggleCompare(pokemon)
   }
 
+  const handleEditClick = () => {
+    soundFx.playSelect()
+    if (onEdit) onEdit(pokemon)
+  }
+
+  const handleRequestDelete = () => {
+    soundFx.playBack()
+    setDeleteState({
+      pokemonId: pokemon.id,
+      confirming: true,
+      deleting: false,
+      error: ''
+    })
+  }
+
+  const handleCancelDelete = () => {
+    soundFx.playClick()
+    setDeleteState({
+      pokemonId: pokemon.id,
+      confirming: false,
+      deleting: false,
+      error: ''
+    })
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!onDelete) return
+    setDeleteState({
+      pokemonId: pokemon.id,
+      confirming: true,
+      deleting: true,
+      error: ''
+    })
+    try {
+      await onDelete(pokemon.id)
+    } catch (err) {
+      soundFx.playBack()
+      setDeleteState({
+        pokemonId: pokemon.id,
+        confirming: true,
+        deleting: false,
+        error: err.message || 'Não foi possível excluir este Pokémon.'
+      })
+    }
+  }
+
   const handleSpriteLoad = () => {
     setSpriteState({ key: spriteKey, stage: spriteStage, loaded: true })
   }
@@ -114,6 +177,32 @@ export default function PokemonDetailsModal({
           </div>
 
           <div className="modal-top-actions">
+            {onEdit && (
+              <button
+                type="button"
+                className="modal-icon-btn edit-action"
+                onClick={handleEditClick}
+                title="Editar Pokémon"
+                aria-label="Editar Pokémon"
+                disabled={isDeleting}
+              >
+                <Pencil size={17} />
+              </button>
+            )}
+
+            {onDelete && (
+              <button
+                type="button"
+                className={`modal-icon-btn delete-action ${isConfirmingDelete ? 'active' : ''}`}
+                onClick={handleRequestDelete}
+                title="Excluir Pokémon"
+                aria-label="Excluir Pokémon"
+                disabled={isDeleting}
+              >
+                <Trash2 size={17} />
+              </button>
+            )}
+
             <button
               type="button"
               className={`modal-icon-btn ${isFavorite ? 'fav-active' : ''}`}
@@ -152,6 +241,38 @@ export default function PokemonDetailsModal({
             </button>
           </div>
         </div>
+
+        {/* Inline Retro Delete Confirmation Bar */}
+        {isConfirmingDelete && onDelete && (
+          <div className="modal-delete-confirm-bar" role="alert">
+            <div className="delete-confirm-text">
+              <AlertTriangle size={16} />
+              <span>
+                EXCLUIR <strong>{pokemon.name.toUpperCase()}</strong> ({formatPokemonId(pokemon.id)}) DO MONGODB?
+                {deleteError && <em className="delete-error-inline"> — {deleteError}</em>}
+              </span>
+            </div>
+            <div className="delete-confirm-actions">
+              <button
+                type="button"
+                className="pixel-btn"
+                onClick={handleCancelDelete}
+                disabled={isDeleting}
+              >
+                CANCELAR
+              </button>
+              <button
+                type="button"
+                className="pixel-btn danger"
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+              >
+                <Trash2 size={13} />
+                <span>{isDeleting ? 'EXCLUINDO...' : 'CONFIRMAR EXCLUSÃO'}</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Modal Main Body Grid */}
         <div className="modal-body-grid">

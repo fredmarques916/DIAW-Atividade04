@@ -6,6 +6,7 @@ import TypeFilter from './components/TypeFilter'
 import SortControl from './components/SortControl'
 import PokemonList from './components/PokemonList'
 import PokemonDetailsModal from './components/PokemonDetailsModal'
+import PokemonFormModal from './components/PokemonFormModal'
 import TrainersView from './components/TrainersView'
 import PokemonComparison from './components/PokemonComparison'
 import GameBoyShell from './components/GameBoyShell'
@@ -24,9 +25,18 @@ export default function App() {
   // Loading & Error feedback state
   const [loadingInitial, setLoadingInitial] = useState(true)
   const [reloadTick, setReloadTick] = useState(0)
+  const [searchVersion, setSearchVersion] = useState(0)
   const [apiError, setApiError] = useState('')
   const [toast, setToast] = useState(null)
   const toastTimerRef = useRef(null)
+
+  // CRUD Modal state (Create / Edit Pokémon)
+  const [formModalState, setFormModalState] = useState({
+    open: false,
+    mode: 'create',
+    pokemon: null
+  })
+  const [confirmDeleteOnOpen, setConfirmDeleteOnOpen] = useState(false)
 
   // Main navigation tab: 'pokedex' | 'trainers' | 'battle'
   const [activeTab, setActiveTab] = useState('pokedex')
@@ -139,7 +149,7 @@ export default function App() {
   }, [searchTerm])
 
   const hasActiveApiQuery = Boolean(debouncedSearchTerm.trim() || selectedType.trim())
-  const currentQueryKey = `${debouncedSearchTerm.trim()}|${selectedType.trim()}|${reloadTick}`
+  const currentQueryKey = `${debouncedSearchTerm.trim()}|${selectedType.trim()}|${reloadTick}|${searchVersion}`
 
   // Query Spring Boot REST API dynamically when searchTerm or selectedType changes
   useEffect(() => {
@@ -308,6 +318,73 @@ export default function App() {
     showToast('Reconectando à API Spring Boot...', 'info')
   }, [showToast])
 
+  // Refresh Pokémon & Trainers lists cleanly after any CRUD mutation
+  const refreshCatalogFromApi = useCallback(async () => {
+    const [freshPokemon, freshTrainers] = await Promise.all([
+      api.getPokemons({}, allTypes),
+      api.getTrainers()
+    ])
+    setAllPokemon(freshPokemon)
+    setAllTrainers(freshTrainers)
+    setSearchVersion((prev) => prev + 1)
+    return { freshPokemon, freshTrainers }
+  }, [allTypes])
+
+  // Open Details Modal normally (without delete confirm active)
+  const handleOpenDetails = useCallback((pokemon) => {
+    setConfirmDeleteOnOpen(false)
+    setSelectedPokemon(pokemon)
+  }, [])
+
+  // Open Create Pokémon Modal
+  const handleOpenCreatePokemon = useCallback(() => {
+    setFormModalState({ open: true, mode: 'create', pokemon: null })
+  }, [])
+
+  // Open Edit Pokémon Modal
+  const handleOpenEditPokemon = useCallback((pokemon) => {
+    setFormModalState({ open: true, mode: 'edit', pokemon })
+  }, [])
+
+  // Quick delete from card opens Details Modal with inline confirmation active
+  const handleRequestDeletePokemon = useCallback((pokemon) => {
+    setConfirmDeleteOnOpen(true)
+    setSelectedPokemon(pokemon)
+  }, [])
+
+  // Persist Create / Update Pokémon via API
+  const handleSavePokemon = useCallback(async (payload) => {
+    if (formModalState.mode === 'edit' && formModalState.pokemon) {
+      const updated = await api.updatePokemon(formModalState.pokemon.id, payload, allTypes)
+      await refreshCatalogFromApi()
+      setCompareList((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item))
+      )
+      setSelectedPokemon((prev) => (prev && prev.id === updated.id ? updated : prev))
+      setFormModalState({ open: false, mode: 'create', pokemon: null })
+      showToast(`Pokémon #${String(updated.id).padStart(3, '0')} (${updated.name}) atualizado!`, 'success')
+    } else {
+      const created = await api.createPokemon(payload, allTypes)
+      await refreshCatalogFromApi()
+      setFormModalState({ open: false, mode: 'create', pokemon: null })
+      setActiveTab('pokedex')
+      showToast(`Pokémon #${String(created.id).padStart(3, '0')} (${created.name}) cadastrado!`, 'success')
+    }
+  }, [formModalState, allTypes, refreshCatalogFromApi, showToast])
+
+  // Persist Delete Pokémon via API
+  const handleDeletePokemon = useCallback(async (id) => {
+    const targetName = selectedPokemon?.id === id ? selectedPokemon.name : `#${id}`
+    await api.deletePokemon(id)
+    setSelectedPokemon(null)
+    setConfirmDeleteOnOpen(false)
+    setFavorites((prev) => prev.filter((favId) => favId !== id))
+    setCompareList((prev) => prev.filter((item) => item.id !== id))
+    await refreshCatalogFromApi()
+    soundFx.playBack()
+    showToast(`Pokémon ${targetName} excluído da Pokédex!`, 'info')
+  }, [selectedPokemon, refreshCatalogFromApi, showToast])
+
   // Content to render depending on activeTab
   const renderTabContent = () => {
     if (loadingInitial) {
@@ -327,7 +404,7 @@ export default function App() {
         <TrainersView
           trainers={allTrainers}
           allPokemon={allPokemon}
-          onSelectPokemon={setSelectedPokemon}
+          onSelectPokemon={handleOpenDetails}
         />
       )
     }
@@ -338,7 +415,7 @@ export default function App() {
           allPokemon={allPokemon}
           compareList={compareList}
           onSetCompareList={setCompareList}
-          onOpenDetails={setSelectedPokemon}
+          onOpenDetails={handleOpenDetails}
         />
       )
     }
@@ -389,7 +466,9 @@ export default function App() {
           onToggleFavorite={handleToggleFavorite}
           compareList={compareList}
           onToggleCompare={handleToggleCompare}
-          onOpenDetails={setSelectedPokemon}
+          onOpenDetails={handleOpenDetails}
+          onEditPokemon={handleOpenEditPokemon}
+          onRequestDelete={handleRequestDeletePokemon}
           spriteStyle={spriteStyle}
           onResetFilters={handleResetFilters}
         />
@@ -407,6 +486,7 @@ export default function App() {
         isMuted={isMuted}
         onToggleMute={handleToggleMute}
         onPickRandom={handlePickRandom}
+        onCreatePokemon={handleOpenCreatePokemon}
         isConsoleFrame={isConsoleFrame}
         setIsConsoleFrame={setIsConsoleFrame}
       />
@@ -476,14 +556,32 @@ export default function App() {
       {selectedPokemon && (
         <PokemonDetailsModal
           pokemon={selectedPokemon}
-          onClose={() => setSelectedPokemon(null)}
+          onClose={() => {
+            setSelectedPokemon(null)
+            setConfirmDeleteOnOpen(false)
+          }}
           isFavorite={favorites.includes(selectedPokemon.id)}
           onToggleFavorite={handleToggleFavorite}
           isSelectedForCompare={compareList.some((p) => p.id === selectedPokemon.id)}
           onToggleCompare={handleToggleCompare}
           onNavigatePrev={handleNavigatePrev}
           onNavigateNext={handleNavigateNext}
+          onEdit={handleOpenEditPokemon}
+          onDelete={handleDeletePokemon}
+          initialConfirmDelete={confirmDeleteOnOpen}
           trainers={allTrainers}
+        />
+      )}
+
+      {/* Create / Edit Pokémon Modal */}
+      {formModalState.open && (
+        <PokemonFormModal
+          key={`${formModalState.mode}-${formModalState.pokemon?.id ?? 'new'}`}
+          mode={formModalState.mode}
+          initialPokemon={formModalState.pokemon}
+          allTypes={allTypes}
+          onClose={() => setFormModalState({ open: false, mode: 'create', pokemon: null })}
+          onSubmit={handleSavePokemon}
         />
       )}
 

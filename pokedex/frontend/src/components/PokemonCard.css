@@ -75,6 +75,18 @@
   color: #4f46e5;
 }
 
+.edit-btn:hover {
+  background: var(--accent-gold);
+  border-color: #000;
+  color: #000;
+}
+
+.delete-btn:hover {
+  background: var(--accent-red);
+  border-color: #000;
+  color: #fff;
+}
+
 /* Sprite Frame */
 .card-sprite-frame {
   position: relative;

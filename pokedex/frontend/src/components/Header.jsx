@@ -1,4 +1,4 @@
-import { Volume2, VolumeX, Dices, Palette, Monitor, Smartphone, List, Award, Swords } from 'lucide-react'
+import { Volume2, VolumeX, Dices, Palette, Monitor, Smartphone, List, Award, Swords, Plus } from 'lucide-react'
 import { soundFx } from '../utils/soundEffects'
 import './Header.css'
 
@@ -10,6 +10,7 @@ export default function Header({
   isMuted,
   onToggleMute,
   onPickRandom,
+  onCreatePokemon,
   isConsoleFrame,
   setIsConsoleFrame
 }) {
@@ -66,6 +67,22 @@ export default function Header({
 
         {/* Global Toolbar */}
         <div className="header-quick-tools">
+          {/* Create New Pokemon Button */}
+          {onCreatePokemon && (
+            <button
+              type="button"
+              className="pixel-btn primary tool-btn"
+              onClick={() => {
+                soundFx.playSelect()
+                onCreatePokemon()
+              }}
+              title="Cadastrar novo Pokémon na Pokédex"
+            >
+              <Plus size={14} />
+              <span className="tool-text">NOVO POKÉMON</span>
+            </button>
+          )}
+
           {/* Random Pokemon Button */}
           <button
             type="button"

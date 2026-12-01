@@ -1,0 +1,10 @@
+{
+  "name": "diaw-atividade04-pokedex",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Script unificado para executar Backend (Spring Boot + MongoDB) e Frontend (React + Vite) da Pokédex",
+  "scripts": {
+    "start": "node start-dev.mjs",
+    "dev": "node start-dev.mjs"
+  }
+}

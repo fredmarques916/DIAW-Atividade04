@@ -30,6 +30,8 @@ Frontend React + Vite GameBoy 2D (http://localhost:5173)
 ```text
 DIAW-Atividade04/
 ├── Script_Pokedex.sql                  # Script SQL original usado como fonte da carga inicial
+├── package.json                        # Atalho npm start / npm run dev para subir tudo junto
+├── start-dev.mjs                       # Script unificado que inicia Backend + Frontend simultaneamente
 ├── README.md                           # Documentação principal da Atividade 04
 ├── .gitignore                          # Garante que arquivos .env com credenciais não sejam versionados
 └── pokedex/
@@ -152,7 +154,20 @@ URL Base padrão: `http://localhost:8080/api`
 - **Node.js 18+** e **npm**
 - Conta no **MongoDB Atlas** configurada em `pokedex/backend/.env`
 
-### 1. Executar o Backend (Spring Boot)
+### ⚡ Execução Rápida (Backend + Frontend em 1 comando)
+Na raiz do repositório, execute:
+```bash
+npm start
+```
+*(Ou `node start-dev.mjs`)*
+
+O script sobe simultaneamente o **Backend Spring Boot** (`http://localhost:8080`) e o **Frontend React + Vite** (`http://localhost:5173`), instala `node_modules` automaticamente se necessário e encerra ambos os processos com segurança ao pressionar `Ctrl+C`.
+
+---
+
+### Execução Manual (em terminais separados)
+
+#### 1. Executar o Backend (Spring Boot)
 ```bash
 cd pokedex/backend
 
@@ -164,7 +179,7 @@ cd pokedex/backend
 ```
 A API iniciará em `http://localhost:8080`. Na primeira execução com o banco vazio, o `Script_Pokedex.sql` será importado automaticamente para o MongoDB Atlas.
 
-### 2. Executar o Frontend (React + Vite)
+#### 2. Executar o Frontend (React + Vite)
 Em outro terminal:
 ```bash
 cd pokedex/frontend
@@ -177,7 +192,9 @@ npm run dev
 ```
 Abra o navegador em `http://localhost:5173`.
 
-### 3. Executar Testes, Lint e Build
+---
+
+### Testes, Lint e Build
 ```bash
 # Testes do backend (Spring Boot + Parser SQL)
 cd pokedex/backend

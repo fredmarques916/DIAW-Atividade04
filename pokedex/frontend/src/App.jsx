@@ -330,11 +330,22 @@ export default function App() {
     return { freshPokemon, freshTrainers }
   }, [allTypes])
 
-  // Open Details Modal normally (without delete confirm active)
+  // Open Details Modal normally (without delete confirm active) and refresh via GET /api/pokemons/{id}
   const handleOpenDetails = useCallback((pokemon) => {
     setConfirmDeleteOnOpen(false)
     setSelectedPokemon(pokemon)
-  }, [])
+    if (!pokemon?.id) return
+    api.getPokemonById(pokemon.id, allTypes)
+      .then((fresh) => {
+        if (!fresh) return
+        setSelectedPokemon((current) =>
+          current && current.id === fresh.id ? fresh : current
+        )
+      })
+      .catch(() => {
+        // Mantém os dados já carregados caso ocorra falha pontual
+      })
+  }, [allTypes])
 
   // Open Create Pokémon Modal
   const handleOpenCreatePokemon = useCallback(() => {

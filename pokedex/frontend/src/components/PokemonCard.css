@@ -107,6 +107,29 @@
   animation: pulseLed 1.2s infinite;
 }
 
+.sprite-fallback-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--screen-border);
+  z-index: 2;
+}
+
+.sprite-fallback-svg {
+  filter: drop-shadow(2px 2px 0px rgba(0, 0, 0, 0.35));
+}
+
+.sprite-fallback-tag {
+  font-family: var(--font-pixel);
+  font-size: 0.52rem;
+  color: var(--screen-text-muted);
+  background: var(--screen-bg);
+  border: 1px solid var(--screen-border);
+  padding: 2px 6px;
+}
+
 .pokemon-sprite {
   max-width: 90px;
   max-height: 90px;

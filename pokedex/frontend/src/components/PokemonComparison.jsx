@@ -24,7 +24,25 @@ export default function PokemonComparison({
   const pokemonBId = manualFighterBId ?? compareList[1]?.id ?? allPokemon[3]?.id ?? 4
 
   const pokeA = allPokemon.find((p) => p.id === Number(pokemonAId)) || allPokemon[0]
-  const pokeB = allPokemon.find((p) => p.id === Number(pokemonBId)) || allPokemon[3]
+  const pokeB = allPokemon.find((p) => p.id === Number(pokemonBId)) || allPokemon[3] || allPokemon[0]
+
+  if (!pokeA || !pokeB) {
+    return (
+      <div className="battle-arena-wrapper">
+        <div className="arena-header-banner pixel-box">
+          <div className="arena-title-wrap">
+            <Swords className="swords-icon" size={24} />
+            <div>
+              <h2 className="arena-title">ARENA DE COMPARAÇÃO DE BATALHA</h2>
+              <p className="arena-subtitle">
+                Nenhum Pokémon carregado para comparação no momento.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   const bstA = calculateBST(pokeA?.stats)
   const bstB = calculateBST(pokeB?.stats)

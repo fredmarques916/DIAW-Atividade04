@@ -164,6 +164,25 @@
   transform: scale(1);
 }
 
+.modal-sprite-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--screen-border);
+  z-index: 2;
+}
+
+.modal-sprite-fallback-label {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--screen-text-muted);
+  background: var(--screen-surface);
+  border: 2px solid var(--screen-border);
+  padding: 4px 8px;
+}
+
 .nav-arrow-btn {
   position: absolute;
   top: 50%;

@@ -31,7 +31,11 @@ export default function PokemonDetailsModal({
   trainers = []
 }) {
   const [spriteMode, setSpriteMode] = useState('artwork') // artwork | retro | pixel
-  const [imgLoaded, setImgLoaded] = useState(false)
+  const spriteKey = `${pokemon?.id}-${spriteMode}`
+  const [spriteState, setSpriteState] = useState({ key: spriteKey, stage: 0, loaded: false })
+
+  const spriteStage = spriteState.key === spriteKey ? spriteState.stage : 0
+  const imgLoaded = spriteState.key === spriteKey ? spriteState.loaded : false
 
   // Keyboard navigation: Escape closes, Left/Right navigates
   useEffect(() => {
@@ -76,7 +80,21 @@ export default function PokemonDetailsModal({
     onToggleCompare(pokemon)
   }
 
-  const spriteUrl = getPokemonSprite(pokemon.id, spriteMode)
+  const handleSpriteLoad = () => {
+    setSpriteState({ key: spriteKey, stage: spriteStage, loaded: true })
+  }
+
+  const handleSpriteError = () => {
+    if (spriteStage === 0 && spriteMode !== 'pixel') {
+      setSpriteState({ key: spriteKey, stage: 1, loaded: false })
+    } else {
+      setSpriteState({ key: spriteKey, stage: 2, loaded: false })
+    }
+  }
+
+  const spriteUrl = spriteStage === 1
+    ? getPokemonSprite(pokemon.id, 'pixel')
+    : getPokemonSprite(pokemon.id, spriteMode)
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -154,13 +172,34 @@ export default function PokemonDetailsModal({
                 </button>
               )}
 
-              <img
-                key={`${pokemon.id}-${spriteMode}`}
-                src={spriteUrl}
-                alt={pokemon.name}
-                className={`modal-big-sprite ${imgLoaded ? 'loaded' : ''}`}
-                onLoad={() => setImgLoaded(true)}
-              />
+              {spriteStage === 2 ? (
+                <div className="modal-sprite-fallback" aria-label={`Sprite indisponível para ${pokemon.name}`}>
+                  <svg
+                    viewBox="0 0 64 64"
+                    width="84"
+                    height="84"
+                    aria-hidden="true"
+                  >
+                    <circle cx="32" cy="32" r="28" fill="#ef4444" stroke="currentColor" strokeWidth="4" />
+                    <path d="M4 32 A28 28 0 0 0 60 32 Z" fill="#f8fafc" stroke="currentColor" strokeWidth="4" />
+                    <line x1="4" y1="32" x2="60" y2="32" stroke="currentColor" strokeWidth="5" />
+                    <circle cx="32" cy="32" r="9" fill="#f8fafc" stroke="currentColor" strokeWidth="4" />
+                    <circle cx="32" cy="32" r="3" fill="currentColor" />
+                  </svg>
+                  <span className="modal-sprite-fallback-label">
+                    {primaryStyle.icon} CUSTOM POKÉMON
+                  </span>
+                </div>
+              ) : (
+                <img
+                  key={`${pokemon.id}-${spriteMode}-${spriteStage}`}
+                  src={spriteUrl}
+                  alt={pokemon.name}
+                  className={`modal-big-sprite ${imgLoaded ? 'loaded' : ''}`}
+                  onLoad={handleSpriteLoad}
+                  onError={handleSpriteError}
+                />
+              )}
 
               {onNavigateNext && (
                 <button

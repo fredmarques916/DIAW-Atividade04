@@ -18,8 +18,12 @@ export default function PokemonCard({
   onOpenDetails,
   spriteStyle = 'artwork'
 }) {
-  const [imgError, setImgError] = useState(false)
-  const [imgLoaded, setImgLoaded] = useState(false)
+  // stage: 0 = spriteStyle escolhido, 1 = pixel fallback, 2 = fallback retrô SVG
+  const spriteKey = `${pokemon.id}-${spriteStyle}`
+  const [spriteState, setSpriteState] = useState({ key: spriteKey, stage: 0, loaded: false })
+
+  const spriteStage = spriteState.key === spriteKey ? spriteState.stage : 0
+  const imgLoaded = spriteState.key === spriteKey ? spriteState.loaded : false
 
   const primaryType = pokemon.types[0]?.name || 'normal'
   const primaryStyle = getTypeStyle(primaryType)
@@ -43,9 +47,20 @@ export default function PokemonCard({
     onToggleCompare(pokemon)
   }
 
-  // Fallback image source if primary style fails
-  const spriteSrc = imgError
-    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`
+  const handleImgLoad = () => {
+    setSpriteState({ key: spriteKey, stage: spriteStage, loaded: true })
+  }
+
+  const handleImgError = () => {
+    if (spriteStage === 0 && spriteStyle !== 'pixel') {
+      setSpriteState({ key: spriteKey, stage: 1, loaded: false })
+    } else {
+      setSpriteState({ key: spriteKey, stage: 2, loaded: false })
+    }
+  }
+
+  const spriteSrc = spriteStage === 1
+    ? getPokemonSprite(pokemon.id, 'pixel')
     : getPokemonSprite(pokemon.id, spriteStyle)
 
   return (
@@ -91,17 +106,40 @@ export default function PokemonCard({
       {/* Sprite Frame with retro LCD background */}
       <div className="card-sprite-frame">
         <div className="sprite-screen-scanline"></div>
-        {!imgLoaded && !imgError && (
-          <div className="sprite-loading-pixel">CARREGANDO...</div>
+        {spriteStage === 2 ? (
+          <div className="sprite-fallback-box" aria-label={`Sprite indisponível para ${pokemon.name}`}>
+            <svg
+              className="sprite-fallback-svg"
+              viewBox="0 0 64 64"
+              width="52"
+              height="52"
+              aria-hidden="true"
+            >
+              <circle cx="32" cy="32" r="28" fill="#ef4444" stroke="currentColor" strokeWidth="4" />
+              <path d="M4 32 A28 28 0 0 0 60 32 Z" fill="#f8fafc" stroke="currentColor" strokeWidth="4" />
+              <line x1="4" y1="32" x2="60" y2="32" stroke="currentColor" strokeWidth="5" />
+              <circle cx="32" cy="32" r="9" fill="#f8fafc" stroke="currentColor" strokeWidth="4" />
+              <circle cx="32" cy="32" r="3" fill="currentColor" />
+            </svg>
+            <span className="sprite-fallback-tag">
+              {primaryStyle.icon} {formatPokemonId(pokemon.id)}
+            </span>
+          </div>
+        ) : (
+          <>
+            {!imgLoaded && (
+              <div className="sprite-loading-pixel">CARREGANDO...</div>
+            )}
+            <img
+              src={spriteSrc}
+              alt={pokemon.name}
+              className={`pokemon-sprite ${imgLoaded ? 'loaded' : ''}`}
+              loading="lazy"
+              onLoad={handleImgLoad}
+              onError={handleImgError}
+            />
+          </>
         )}
-        <img
-          src={spriteSrc}
-          alt={pokemon.name}
-          className={`pokemon-sprite ${imgLoaded ? 'loaded' : ''}`}
-          loading="lazy"
-          onLoad={() => setImgLoaded(true)}
-          onError={() => setImgError(true)}
-        />
       </div>
 
       {/* Pokemon Name */}

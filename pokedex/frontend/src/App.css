@@ -26,6 +26,165 @@
   margin-bottom: 24px;
 }
 
+/* API Loading, Error Banner & Retro Toast */
+.api-loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--screen-surface);
+  border: 3px solid var(--screen-border);
+  box-shadow: var(--pixel-shadow);
+  margin: 12px 0;
+}
+
+.retro-spinner {
+  font-size: 2.2rem;
+  animation: pixelBounce 0.9s infinite ease-in-out;
+}
+
+.api-loading-title {
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  color: var(--screen-text);
+  letter-spacing: 0.5px;
+}
+
+.api-loading-sub {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--screen-text-muted);
+  max-width: 460px;
+}
+
+.api-inline-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+  background: var(--screen-surface-alt);
+  border: 2px solid var(--screen-border);
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--screen-text-muted);
+}
+
+.spin-icon {
+  animation: spin360 1s linear infinite;
+}
+
+@keyframes spin360 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.api-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: var(--screen-surface);
+  border: 3px solid var(--accent-red);
+  box-shadow: var(--pixel-shadow);
+}
+
+.api-error-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.api-error-icon {
+  color: var(--accent-red);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.api-error-title {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  color: var(--accent-red);
+  margin-bottom: 4px;
+}
+
+.api-error-message {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: var(--screen-text);
+}
+
+.retro-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  max-width: 420px;
+  background: var(--screen-surface);
+  color: var(--screen-text);
+  border: 3px solid var(--screen-border);
+  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.9);
+  animation: toastSlideIn 0.18s ease-out;
+}
+
+.retro-toast.success {
+  border-color: var(--accent-green);
+}
+
+.retro-toast.error {
+  border-color: var(--accent-red);
+}
+
+.retro-toast.info {
+  border-color: var(--accent-blue);
+}
+
+.retro-toast-text {
+  font-family: var(--font-retro);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  flex: 1;
+}
+
+.retro-toast-close {
+  background: transparent;
+  border: none;
+  color: var(--screen-text-muted);
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.retro-toast-close:hover {
+  color: var(--screen-text);
+}
+
+@keyframes toastSlideIn {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 /* Footer Credits & Lore */
 .app-footer {
   margin-top: 30px;

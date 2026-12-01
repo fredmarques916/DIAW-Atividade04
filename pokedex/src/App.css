@@ -1,0 +1,71 @@
+/* App Layout and Container */
+.app-root {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Standalone (Full-Screen) Mode wrapper */
+.standalone-viewport {
+  width: 100%;
+  background: var(--screen-bg);
+  border: 4px solid var(--screen-border);
+  box-shadow: var(--pixel-shadow);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+/* Footer Credits & Lore */
+.app-footer {
+  margin-top: 30px;
+  padding: 16px;
+  text-align: center;
+  background: var(--screen-surface);
+  border: 2px solid var(--screen-border);
+  box-shadow: var(--pixel-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-text {
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  color: var(--screen-text);
+  letter-spacing: 0.5px;
+}
+
+.footer-subtext {
+  font-family: var(--font-retro);
+  font-size: 0.65rem;
+  color: var(--screen-text-muted);
+}
+
+.footer-subtext a {
+  color: var(--accent-blue);
+  text-decoration: none;
+}
+
+.footer-subtext a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .app-root {
+    padding: 8px;
+  }
+  .standalone-viewport {
+    padding: 12px;
+  }
+}
